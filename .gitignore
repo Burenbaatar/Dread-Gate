@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.playwright-mcp
+
+# the author's own documents and the raw renders stay on this computer
+art/source
+art/renders
+__pycache__

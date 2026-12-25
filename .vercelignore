@@ -1,0 +1,8 @@
+# only what the site needs goes to the host: no source documents, renders or tools
+/art
+/scripts
+/.playwright-mcp
+/.next
+/node_modules
+*.tsbuildinfo
+.env*

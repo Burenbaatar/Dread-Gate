@@ -1,0 +1,139 @@
+/* Гэрлээ бүү унтраа. An open book on wide screens, a plain page with a candle at its side on phones. */
+.book {
+  position: relative;
+}
+
+.candle {
+  position: fixed;
+  z-index: 3;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: 100svh;
+  opacity: 0.002;
+  pointer-events: none;
+  transition: opacity 0.8s;
+}
+
+.candle[data-on="true"] {
+  opacity: 1;
+}
+
+.glow,
+.foot {
+  display: none;
+}
+
+.book:not([data-open]) :global(#unshih) {
+  width: min(100% - var(--edge) - 60px, 640px);
+  margin-left: max(var(--edge), (100% - 700px) / 2);
+}
+
+.book:not([data-open]) :global(#unshih figure) {
+  margin-inline: calc(-1 * var(--edge)) -60px;
+}
+
+.book[data-open] .leaf {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.book[data-open] .candle {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  width: 220px;
+  height: 100%;
+  margin-left: -101px;
+}
+
+/* the light falls on both pages and sinks with the flame */
+.book[data-open] .glow {
+  position: absolute;
+  z-index: -1;
+  display: block;
+  inset: 0;
+  background: radial-gradient(64vw 74vh at 50% 50%, rgba(168, 96, 38, 0.3), rgba(110, 60, 24, 0.13) 45%, transparent 76%);
+  will-change: transform;
+}
+
+.book[data-open] :global(#unshih) {
+  --page: min(560px, 36vw);
+  position: absolute;
+  inset: max(12svh, 92px) auto max(15svh, 104px);
+  left: 50%;
+  width: calc(var(--page) * 2 + 230px);
+  margin: 0 0 0 calc(var(--page) * -1 - 115px);
+  padding: 0;
+  columns: 2;
+  column-gap: 230px;
+  column-fill: auto;
+  overflow: hidden;
+  font-size: clamp(17px, 1.24vw, 20px);
+  orphans: 2;
+  widows: 2;
+}
+
+.book[data-open] :global(#unshih figure) {
+  height: min(52svh, 30vw);
+  aspect-ratio: auto;
+  margin: 0 0 1em;
+  break-inside: avoid;
+}
+
+.book[data-open] :global(#unshih figure > span) {
+  animation: none;
+}
+
+.book[data-open] :global(#unshih [data-kind="end"]) {
+  margin-top: 2em;
+}
+
+.book[data-open] .foot {
+  position: absolute;
+  z-index: 4;
+  inset: auto 0 max(3.4svh, 20px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(min(560px, 36vw) * 2 + 230px);
+  margin: 0 auto;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.foot p {
+  margin: 0 18px 0 auto;
+}
+
+.book[data-open] :global(#unshih[data-odd])::after {
+  content: "";
+  display: block;
+  height: 1px;
+  break-before: column;
+}
+
+.foot button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 48px;
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+  color: var(--ink);
+  transition:
+    border-color 0.25s,
+    opacity 0.25s;
+}
+
+.foot button:hover:enabled {
+  border-color: var(--accent);
+}
+
+.foot button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

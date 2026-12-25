@@ -1,0 +1,79 @@
+/* Хорио. The text changes sides, and the head rolls down the page past it. */
+.hill {
+  --lane-x: 108;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.hill canvas {
+  position: absolute;
+}
+
+.head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 88px;
+  height: 88px;
+  background: url("/art/traces/head.webp") 0 0 / 600% 600% no-repeat;
+  will-change: transform;
+}
+
+:global([data-form="slope"]) :global(#unshih) {
+  width: auto;
+  padding: 16svh 0 78svh;
+}
+
+:global([data-form="slope"]) :global(#unshih section + section) {
+  margin-top: 64svh;
+}
+
+@media (min-width: 1000px) {
+  :global([data-form="slope"]) :global(#unshih section) {
+    width: min(600px, 38vw);
+    margin-left: calc(100vw - min(600px, 38vw) - 226px);
+  }
+
+  :global([data-form="slope"]) :global(#unshih section:nth-child(even)) {
+    margin-left: 210px;
+  }
+
+  :global([data-form="slope"]) :global(#unshih figure) {
+    display: none;
+  }
+}
+
+@media (max-width: 999px) {
+  .hill {
+    --lane-x: 27;
+  }
+
+  .head {
+    width: 40px;
+    height: 40px;
+  }
+
+  :global([data-form="slope"]) :global(#unshih section) {
+    max-width: 640px;
+    margin-inline: var(--edge) 60px;
+  }
+
+  :global([data-form="slope"]) :global(#unshih section:nth-child(even)) {
+    margin-inline: 60px var(--edge);
+  }
+
+  :global([data-form="slope"]) :global(#unshih section + section) {
+    margin-top: 46svh;
+  }
+
+  :global([data-form="slope"]) :global(#unshih figure) {
+    margin-inline: calc(-1 * var(--edge)) 0;
+  }
+
+  :global([data-form="slope"]) :global(#unshih section:nth-child(even) figure) {
+    margin-inline: 0 calc(-1 * var(--edge));
+  }
+}

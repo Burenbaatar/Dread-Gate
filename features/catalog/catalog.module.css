@@ -1,0 +1,180 @@
+@property --fill {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+.section {
+  position: relative;
+  padding: clamp(72px, 11vw, 150px) var(--edge) clamp(60px, 8vw, 120px);
+  background: var(--night);
+}
+
+.head {
+  font-family: var(--display);
+  font-size: clamp(28px, 3.4vw, 50px);
+  line-height: 1;
+  margin-bottom: clamp(20px, 3vw, 44px);
+}
+
+.row {
+  position: relative;
+  border-top: 1px solid var(--line);
+  transition: opacity 0.7s;
+}
+
+.row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px 40px;
+  padding: clamp(16px, 2.2vw, 34px) 0 clamp(18px, 2.4vw, 36px);
+}
+
+.link h3 {
+  position: relative;
+  justify-self: start;
+  font-size: clamp(50px, 9.6vw, 164px);
+  line-height: 1;
+}
+
+.link p {
+  color: var(--ash);
+  font-size: 16px;
+  text-align: right;
+}
+
+/* Хорио: frost settles on the letters and blood climbs from below */
+.link h3[data-voice="horio"] {
+  font-size: clamp(66px, 12.4vw, 212px);
+  line-height: 0.84;
+  padding-bottom: 0.04em;
+  color: transparent;
+  background: linear-gradient(to top, #a3141d calc(var(--fill) * 0.55), #d98d8f var(--fill), #e9f3f6 calc(var(--fill) * 1.8), var(--bone));
+  background-clip: text;
+  transition: --fill 1.1s var(--ease);
+}
+
+.link:is(:hover, :focus-visible) h3[data-voice="horio"],
+.row[data-live="true"] h3[data-voice="horio"] {
+  --fill: 34%;
+}
+
+/* Та хоёр: a second one, always a little late */
+.link h3[data-voice="ta-hoyor"]::after {
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  color: #d4434c;
+  opacity: 0;
+  white-space: nowrap;
+  transition:
+    transform 0.9s var(--ease) 0.16s,
+    opacity 0.5s 0.16s;
+}
+
+.link:is(:hover, :focus-visible) h3[data-voice="ta-hoyor"]::after,
+.row[data-live="true"] h3[data-voice="ta-hoyor"]::after {
+  opacity: 0.62;
+  transform: translate(0.12em, 0.09em);
+}
+
+/* Ус ирлээ: the ice lets go */
+.link h3[data-voice="us-irlee"] {
+  font-size: clamp(38px, 7vw, 120px);
+  line-height: 1.12;
+  transition:
+    font-variation-settings 1.9s cubic-bezier(0.4, 0, 0.3, 1),
+    color 1s;
+}
+
+.link:is(:hover, :focus-visible) h3[data-voice="us-irlee"],
+.row[data-live="true"] h3[data-voice="us-irlee"] {
+  font-variation-settings: "YEAR" 2030;
+  color: #e3a422;
+}
+
+/* Гэрлээ бүү унтраа: every other light goes out */
+.link h3[data-voice="gerlee-buu-untraa"] {
+  font-size: clamp(44px, 8.2vw, 140px);
+  transition:
+    color 0.8s,
+    text-shadow 0.8s;
+}
+
+.link:is(:hover, :focus-visible) h3[data-voice="gerlee-buu-untraa"],
+.row[data-live="true"] h3[data-voice="gerlee-buu-untraa"] {
+  color: #f3dcae;
+  text-shadow: 0 0 0.5em rgba(226, 150, 60, 0.42);
+}
+
+.list:has([data-row="gerlee-buu-untraa"]:is(:hover, [data-live="true"])) .row:not([data-row="gerlee-buu-untraa"]) {
+  opacity: 0.1;
+}
+
+/* on a touch screen the row stays lit while you read its list, so the others only dim */
+@media (hover: none) {
+  .list:has([data-row="gerlee-buu-untraa"][data-live="true"]) .row:not([data-row="gerlee-buu-untraa"]) {
+    opacity: 0.5;
+  }
+}
+
+.parts {
+  columns: 4 230px;
+  column-gap: 32px;
+  padding: 0 0 clamp(22px, 3vw, 44px);
+}
+
+.parts li {
+  break-inside: avoid;
+}
+
+.parts a {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  line-height: 1.35;
+  color: #b3bdb7;
+  transition: color 0.25s;
+}
+
+.parts a span {
+  flex: 0 0 1.3em;
+  text-align: right;
+  color: #7f8b85;
+  font-variant-numeric: tabular-nums;
+}
+
+.parts a:hover {
+  color: #f3dcae;
+}
+
+/* a story you finished leaves its candle burning */
+.parts [data-done="true"] a span {
+  color: #e2a24a;
+}
+
+@media (max-width: 860px) {
+  .link {
+    grid-template-columns: 1fr;
+  }
+
+  .link p {
+    text-align: left;
+    font-size: 15px;
+  }
+
+  .parts {
+    columns: 2 150px;
+    column-gap: 20px;
+    font-size: 15px;
+  }
+
+  .parts a {
+    padding: 11px 0;
+  }
+}

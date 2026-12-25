@@ -1,0 +1,86 @@
+/* Та хоёр. One column on the middle line; the pictures are as wide as the lake. */
+.snow {
+  /* where the two walk, in pixels from the text; half the width of a stride; its length */
+  --mine: 150;
+  --other: 150;
+  --beside: 74;
+  --wide: 15;
+  --step: 66;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.snow i {
+  position: absolute;
+  left: -14px;
+  top: -25px;
+  width: 28px;
+  height: 50px;
+  opacity: 0;
+  background: url("/art/traces/print.webp") center / contain no-repeat;
+  transition: opacity 0.35s;
+}
+
+.snow i[data-on] {
+  opacity: 0.78;
+}
+
+/* the other one is always a moment behind you */
+.snow i[data-late] {
+  transition: opacity 1.1s 0.5s;
+}
+
+.snow i[data-ghost][data-on] {
+  opacity: 0.95;
+  transition: opacity 1.8s;
+}
+
+.snow i[data-ghost]:last-child {
+  transition-delay: 0.7s;
+}
+
+:global([data-form="lake"]) :global(#unshih) {
+  width: min(100% - 2 * var(--edge), 600px);
+}
+
+:global([data-form="lake"]) :global(#unshih h2) {
+  text-align: center;
+}
+
+:global([data-form="lake"]) :global(#unshih figure) {
+  width: 100vw;
+  height: min(92svh, 60vw);
+  aspect-ratio: auto;
+  margin: 9svh calc(50% - 50vw) 6svh;
+}
+
+@media (max-width: 999px) {
+  .snow {
+    --mine: 36;
+    --other: 20;
+    --beside: 17;
+    --wide: 5;
+    --step: 30;
+  }
+
+  .snow i {
+    left: -6px;
+    top: -11px;
+    width: 12px;
+    height: 22px;
+  }
+
+  :global([data-form="lake"]) :global(#unshih) {
+    width: auto;
+    max-width: 660px;
+    margin: 0 40px 0 58px;
+  }
+
+  :global([data-form="lake"]) :global(#unshih figure) {
+    height: min(66svh, 116vw);
+    margin-inline: -58px -40px;
+  }
+}

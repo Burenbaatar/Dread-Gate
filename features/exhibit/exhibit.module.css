@@ -1,0 +1,554 @@
+.hall {
+  /* one frame unit */
+  --u: calc(100vw / 1440);
+  --x: 0px;
+  --y: calc(max((100svh - 960 * var(--u)) * 0.42, 92px - 150 * var(--u)) - 140 * var(--u));
+  --w: 1440;
+  --h: 1300;
+  position: relative;
+  height: 100svh;
+  min-height: 460px;
+  overflow: hidden;
+  background: var(--night);
+  isolation: isolate;
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform 1400ms cubic-bezier(0.55, 0, 0.22, 1);
+}
+
+.hall[data-phase="out"] .camera {
+  transition: transform 1250ms cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.hall[data-phase="enter"] .camera {
+  transition: transform 900ms cubic-bezier(0.6, 0, 0.9, 0.5);
+}
+
+.plate {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+
+.wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* only the wet floor, laid over the plate */
+.reflection {
+  position: absolute;
+  left: 0;
+  top: calc(var(--u) * 780);
+  width: 100%;
+  height: calc(var(--u) * 364);
+  max-width: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent);
+}
+
+.reflection[data-on="true"] {
+  opacity: 1;
+}
+
+/* ---- niches ---- */
+.niche {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms 700ms;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(transparent, #000 5%, #000 97%, transparent);
+  mask-composite: intersect;
+}
+
+.niche[data-live="true"] {
+  opacity: 1;
+  transition: opacity 200ms;
+}
+
+.niche[data-open="true"] {
+  mask-image: none;
+}
+
+.back,
+.object,
+.object img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* the object leaves its niche and comes towards you */
+.object {
+  transform-origin: 50% 91%;
+  transition: transform 1250ms cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.niche[data-open="true"] .object {
+  transform: translateY(1.6%) scale(1.2);
+  transition: transform 1700ms cubic-bezier(0.35, 0, 0.15, 1) 250ms;
+}
+
+.dancer {
+  position: absolute;
+  background-repeat: no-repeat;
+}
+
+.dancer[data-spin="true"] {
+  animation: spin 11s steps(36, jump-none) 1.1s infinite;
+}
+
+@keyframes spin {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* ---- lamps ----
+   A cell is the dark that stands there while its lamp is off. Two cells overlap at their edges; the
+   steps of the gradient make both together exactly as dark as one, so no line shows between them. */
+.lamp {
+  --side: transparent, rgba(0, 0, 0, 0.438) calc(var(--u) * 7), rgba(0, 0, 0, 0.714) calc(var(--u) * 14), rgba(0, 0, 0, 0.889) calc(var(--u) * 21), #000 calc(var(--u) * 28);
+  --back: #000 calc(100% - var(--u) * 28), rgba(0, 0, 0, 0.889) calc(100% - var(--u) * 21), rgba(0, 0, 0, 0.714) calc(100% - var(--u) * 14), rgba(0, 0, 0, 0.438) calc(100% - var(--u) * 7), transparent;
+  position: absolute;
+  background: #020505;
+  opacity: 0.84;
+  pointer-events: none;
+  margin: 0 calc(var(--u) * -14);
+  padding: 0 calc(var(--u) * 14);
+  box-sizing: content-box;
+  mask-image: linear-gradient(90deg, var(--side), var(--back));
+  transition: opacity 800ms;
+}
+
+/* it catches, fails once, and stays */
+.lamp[data-lit="true"] {
+  opacity: 0;
+  transition: opacity 120ms;
+  animation: strike 460ms;
+}
+
+@keyframes strike {
+  0% {
+    opacity: 0.84;
+  }
+  16% {
+    opacity: 0.16;
+  }
+  34% {
+    opacity: 0.7;
+  }
+  62% {
+    opacity: 0.08;
+  }
+  74% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* now and then one of them tries by itself */
+.lamp[data-tease="true"] {
+  animation: tease 1500ms;
+}
+
+@keyframes tease {
+  0%,
+  100% {
+    opacity: 0.84;
+  }
+  22% {
+    opacity: 0.6;
+  }
+  34% {
+    opacity: 0.8;
+  }
+  52% {
+    opacity: 0.5;
+  }
+  70% {
+    opacity: 0.74;
+  }
+}
+
+.dust {
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.dust[data-on="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp[data-lit="true"],
+  .lamp[data-tease="true"] {
+    animation: none;
+  }
+}
+
+/* ---- buttons over the niches ---- */
+.hit {
+  position: absolute;
+  border-radius: calc(var(--u) * 100) calc(var(--u) * 100) 2px 2px;
+}
+
+.hall[data-open="true"] .hit {
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 26 * var(--u));
+  transform: translate(-50%, 6px);
+  font-family: var(--display);
+  font-size: clamp(15px, calc(24 * var(--u)), 30px);
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--bone);
+  text-shadow: 0 1px 10px #000;
+  opacity: 0;
+  transition:
+    opacity 250ms,
+    transform 250ms;
+}
+
+.label[data-on="true"] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---- words ---- */
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(5, 9, 9, 0.72), transparent 17%),
+    linear-gradient(transparent 58%, rgba(5, 9, 9, 0.42) 76%, var(--night) 100%);
+}
+
+.shade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(5, 9, 9, 0.96) 18%, rgba(5, 9, 9, 0.7) 40%, transparent 62%);
+  opacity: 0;
+  transition: opacity 700ms;
+}
+
+.hall[data-open="true"] .shade::after {
+  opacity: 1;
+  transition: opacity 1400ms 200ms;
+}
+
+.copy {
+  position: absolute;
+  inset: auto var(--edge) max(4.6svh, 26px);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 500ms 700ms;
+}
+
+.copy h1 {
+  font-family: var(--display);
+  font-size: clamp(38px, min(5.6vw, 10.5svh), 92px);
+  line-height: 1.02;
+  text-shadow: 0 2px 30px rgba(3, 6, 6, 0.9);
+}
+
+.copy p {
+  margin-top: 12px;
+  color: #b4beb8;
+  text-shadow: 0 1px 12px #000;
+}
+
+.byTouch {
+  display: none;
+}
+
+@media (hover: none) {
+  .byMouse {
+    display: none;
+  }
+
+  .byTouch {
+    display: block;
+  }
+}
+
+.hall[data-open="true"] .copy {
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+.panel {
+  position: absolute;
+  left: var(--edge);
+  top: 50%;
+  width: min(37vw, 540px);
+  transform: translateY(-46%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms,
+    visibility 0s 200ms;
+}
+
+.hall[data-open="true"] .panel {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms;
+}
+
+.hall[data-phase="enter"] .panel,
+.hall[data-phase="enter"] .arrows {
+  opacity: 0;
+}
+
+.hall[data-open="true"] .panelIn > * {
+  animation: rise 520ms var(--ease) both;
+}
+
+.hall[data-open="true"] .panelIn > :nth-child(1) {
+  animation-delay: 620ms;
+}
+.hall[data-open="true"] .panelIn > :nth-child(2) {
+  animation-delay: 700ms;
+}
+.hall[data-open="true"] .panelIn > :nth-child(3) {
+  animation-delay: 830ms;
+}
+.hall[data-open="true"] .panelIn > :nth-child(4) {
+  animation-delay: 960ms;
+}
+.hall[data-open="true"] .panelIn > :nth-child(5) {
+  animation-delay: 1060ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.kind {
+  color: var(--brass);
+  font-size: 17px;
+}
+
+.panel h2 {
+  margin: 6px 0 20px;
+  font-size: clamp(44px, 6vw, 96px);
+  line-height: 0.98;
+  outline: none;
+}
+
+.panel h2[data-voice="us-irlee"] {
+  font-size: clamp(34px, 4.3vw, 70px);
+  line-height: 1.08;
+}
+
+.panel h2[data-voice="horio"] {
+  font-size: clamp(56px, 7.6vw, 122px);
+  line-height: 0.86;
+}
+
+.hook {
+  max-width: 34em;
+  font-family: var(--body);
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.6;
+}
+
+.facts {
+  margin-top: 18px;
+  color: var(--ash);
+}
+
+.acts {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 30px;
+}
+
+.arrows {
+  position: absolute;
+  right: var(--edge);
+  bottom: max(4.6svh, 26px);
+  display: flex;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 300ms;
+}
+
+.hall[data-open="true"] .arrows {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 500ms 1000ms;
+}
+
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(5, 9, 9, 0.5);
+  transition: border-color 0.25s;
+}
+
+.arrows button:hover {
+  border-color: var(--brass);
+}
+
+.black {
+  position: absolute;
+  inset: 0;
+  background: var(--night);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hall[data-phase="enter"] .black {
+  opacity: 1;
+  transition: opacity 620ms 140ms;
+}
+
+/* ---- upright screens: two niches over three ---- */
+@media (max-aspect-ratio: 11/10) {
+  .hall {
+    --u: min(100vw / 390, 100svh / 844);
+    --x: calc(50vw - 320 * var(--u));
+    --y: max(0px, (100svh - 844 * var(--u)) * 0.4);
+    --w: 640;
+    --h: 1000;
+  }
+
+  .reflection {
+    top: calc(var(--u) * 605);
+    height: calc(var(--u) * 195);
+  }
+
+  .lamp {
+    mask-image: linear-gradient(90deg, var(--side), var(--back)), linear-gradient(transparent, rgba(0, 0, 0, 0.714) calc(var(--u) * 7), #000 calc(var(--u) * 14), #000 calc(100% - var(--u) * 14), rgba(0, 0, 0, 0.714) calc(100% - var(--u) * 7), transparent);
+    mask-composite: intersect;
+    margin: calc(var(--u) * -7) calc(var(--u) * -14);
+    padding: calc(var(--u) * 7) calc(var(--u) * 14);
+  }
+
+  .hit {
+    border-radius: calc(var(--u) * 55) calc(var(--u) * 55) 2px 2px;
+  }
+
+  .label {
+    top: calc(100% + 5 * var(--u));
+    font-size: calc(15 * var(--u));
+  }
+
+  .copy {
+    bottom: max(5svh, 28px);
+  }
+
+  .copy h1 {
+    font-size: clamp(34px, 10.4vw, 76px);
+  }
+
+  .shade::after {
+    background: linear-gradient(transparent 34%, rgba(5, 9, 9, 0.82) 56%, var(--night) 72%);
+  }
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 699px) {
+  .panel {
+    top: auto;
+    bottom: max(3svh, 20px);
+    width: auto;
+    right: var(--edge);
+    max-width: 620px;
+    transform: none;
+  }
+
+  .panel h2 {
+    margin: 2px 0 10px;
+    font-size: clamp(38px, 11vw, 72px);
+  }
+
+  .panel h2[data-voice="us-irlee"] {
+    font-size: clamp(30px, 9vw, 58px);
+  }
+
+  .panel h2[data-voice="horio"] {
+    font-size: clamp(52px, 15vw, 96px);
+  }
+
+  .hook {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .facts {
+    margin-top: 10px;
+    font-size: 15px;
+  }
+
+  .acts {
+    margin-top: 16px;
+  }
+}
+
+/* the arrows sit beside the enlarged object on small screens */
+@media (max-aspect-ratio: 11/10) {
+  .arrows {
+    inset: auto 10px auto;
+    top: 32svh;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .arrows button {
+    pointer-events: auto;
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (max-height: 560px) and (min-aspect-ratio: 11/10) {
+  .panel h2 {
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+  .hook {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .acts {
+    margin-top: 12px;
+  }
+  .facts {
+    margin-top: 8px;
+  }
+}

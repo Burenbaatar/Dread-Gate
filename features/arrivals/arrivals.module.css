@@ -1,0 +1,286 @@
+.section {
+  position: relative;
+  height: calc((var(--len) + 1) * 100svh);
+  background: #010202;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s;
+}
+
+.section[data-ready="true"] canvas {
+  opacity: 1;
+}
+
+/* the hall above and the list below sink into the same dark */
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 16svh;
+  background: linear-gradient(var(--night), transparent);
+  pointer-events: none;
+}
+
+.stage::after {
+  inset: auto 0 0;
+  height: 12svh;
+  background: linear-gradient(transparent, #010202);
+}
+
+.begin,
+.last,
+.doors li {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+
+.begin[data-on="true"],
+.last[data-on="true"],
+.doors li[data-on="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity 0.9s,
+    transform 1.1s var(--ease);
+}
+
+.begin {
+  inset: auto var(--edge) max(12svh, 88px);
+  transform: scale(1.05);
+}
+
+.begin h2 {
+  max-width: 9em;
+  font-family: var(--display);
+  font-size: clamp(46px, 8.4vw, 150px);
+  line-height: 0.95;
+}
+
+.begin p {
+  margin-top: 18px;
+  color: var(--ash);
+  font-size: 17px;
+}
+
+.last {
+  inset: auto var(--edge) max(12svh, 88px);
+  color: var(--bone);
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 62px);
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* the name hangs on the dark half of the wall */
+.doors li {
+  top: 50%;
+  width: min(43vw, 760px);
+}
+
+.doors li[data-side="left"] {
+  left: var(--edge);
+  transform: translate(-22px, -50%);
+}
+
+.doors li[data-side="right"] {
+  right: var(--edge);
+  transform: translate(22px, -50%);
+}
+
+.doors li[data-side][data-on="true"] {
+  transform: translate(0, -50%);
+}
+
+.doors h3 {
+  font-size: clamp(44px, 5.6vw, 104px);
+  line-height: 0.98;
+}
+
+.doors h3[data-voice="horio"] {
+  font-size: clamp(84px, 13vw, 230px);
+  line-height: 0.8;
+}
+
+.doors h3[data-voice="ta-hoyor"] {
+  font-size: clamp(60px, 8.4vw, 150px);
+  line-height: 0.9;
+}
+
+.doors h3[data-voice="us-irlee"] {
+  font-size: clamp(32px, 4.6vw, 84px);
+  line-height: 1.08;
+}
+
+.facts {
+  margin-top: 22px;
+  color: #b3beb8;
+  font-size: 16px;
+}
+
+.hook {
+  margin: 12px 0 28px;
+  max-width: 27em;
+  font-family: var(--body);
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.window {
+  display: none;
+}
+
+/* ---- which door ---- */
+.marks {
+  position: absolute;
+  inset: auto 0 max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+}
+
+.marks button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+}
+
+.marks span {
+  position: relative;
+  display: block;
+  width: 13px;
+  height: 26px;
+  border: 1px solid rgba(196, 214, 206, 0.5);
+  background: rgba(1, 3, 3, 0.6);
+  transition:
+    background 0.5s,
+    border-color 0.3s;
+}
+
+/* its leaf: shut, or swung open */
+.marks span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #4c5a55;
+  transform-origin: 0 50%;
+  transition: transform 0.6s var(--ease);
+}
+
+.marks button:hover span {
+  border-color: var(--bone);
+}
+
+.marks [aria-current] span {
+  border-color: var(--bone);
+  background: #f0b35a;
+}
+
+.marks [aria-current] span::before {
+  transform: scaleX(0.22);
+}
+
+@media (max-aspect-ratio: 95/100) {
+  .doors li,
+  .doors li[data-side="left"],
+  .doors li[data-side="right"] {
+    top: auto;
+    left: var(--edge);
+    right: var(--edge);
+    bottom: 82px;
+    width: auto;
+    transform: translateY(16px);
+  }
+
+  .doors li[data-on="true"],
+  .doors li[data-side][data-on="true"] {
+    transform: none;
+  }
+
+  .doors h3[data-voice="horio"] {
+    font-size: clamp(84px, 26vw, 200px);
+  }
+
+  .facts {
+    margin-top: 12px;
+  }
+
+  .hook {
+    margin: 8px 0 18px;
+    font-size: 18px;
+  }
+}
+
+/* ---- without the walk: four open doors next to each other ---- */
+.section[data-flat] {
+  height: auto;
+}
+
+.section[data-flat] .stage {
+  position: relative;
+  height: auto;
+  padding: 16svh var(--edge) 12svh;
+}
+
+.section[data-flat] :is(.begin, .last, .doors li[data-side]) {
+  position: relative;
+  inset: auto;
+  width: auto;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.section[data-flat] :is(.marks, .begin p) {
+  display: none;
+}
+
+.section[data-flat] .doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 64px 40px;
+  margin: 56px 0 72px;
+}
+
+.section[data-flat] .window {
+  display: block;
+  width: min(100%, 230px);
+  margin-bottom: 24px;
+  aspect-ratio: 1.06 / 2.16;
+  border: 10px solid #2b2620;
+  background: center 38% / 210% auto;
+}
+
+.section[data-flat] .doors h3 {
+  font-size: clamp(32px, 3vw, 46px);
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section {
+    height: auto;
+  }
+}

@@ -1,0 +1,1044 @@
+.story {
+  --bg: #0a0d10;
+  --ink: #e1e5e6;
+  --soft: #98a3ab;
+  --accent: #cf3a42;
+  --rule: rgba(190, 208, 220, 0.16);
+  position: relative;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.story[data-skin="frost"] {
+  --bg: #0a1013;
+  --ink: #dfe6e6;
+  --soft: #98a9ae;
+  --accent: #e3a422;
+}
+
+.story[data-skin="ice"] {
+  --bg: #050b10;
+  --ink: #dbe5ea;
+  --soft: #8ea4b0;
+  --accent: #db525b;
+}
+
+.story[data-skin="candle"] {
+  --bg: #0b0805;
+  --ink: #eadfca;
+  --soft: #b09f81;
+  --accent: #e2a24a;
+  --rule: rgba(226, 178, 110, 0.18);
+}
+
+/* yellow and candlelight need dark letters on the button */
+.story:is([data-skin="frost"], [data-skin="candle"]) :global(.cta) {
+  background: var(--accent);
+  color: #171004;
+}
+
+.story:is([data-skin="frost"], [data-skin="candle"]) :global(.cta:hover) {
+  background: #f0ba4e;
+}
+
+/* ---- before the story ---- */
+.top {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 48px clamp(40px, 7vw, 120px);
+  align-items: end;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + 40px) var(--edge) clamp(48px, 9svh, 96px);
+}
+
+.top[data-many="true"] {
+  min-height: 74svh;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.veil canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.genre {
+  color: color-mix(in oklab, var(--accent) 84%, var(--ink));
+  font-size: 17px;
+}
+
+.top h1 {
+  margin: 10px 0 clamp(20px, 3.4svh, 40px);
+  font-size: clamp(52px, 8.6vw, 148px);
+  line-height: 0.98;
+}
+
+.top h1[data-voice="horio"] {
+  font-size: clamp(110px, 19vw, 320px);
+  line-height: 0.78;
+  margin-bottom: clamp(28px, 5svh, 56px);
+}
+
+.top h1[data-voice="ta-hoyor"] {
+  font-size: clamp(74px, 13.4vw, 226px);
+  line-height: 0.86;
+}
+
+.top h1[data-voice="us-irlee"] {
+  font-size: clamp(38px, 7.2vw, 124px);
+  line-height: 1.1;
+}
+
+.top[data-short] h1 {
+  font-size: clamp(42px, 6.4vw, 108px);
+  line-height: 1.02;
+}
+
+.synopsis {
+  display: grid;
+  gap: 0.8em;
+  max-width: 36em;
+  font-family: var(--body);
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.62;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  margin-top: 32px;
+}
+
+.side {
+  display: grid;
+  gap: 30px;
+  font-size: 16px;
+}
+
+.age {
+  display: grid;
+  gap: 8px;
+  line-height: 1.45;
+}
+
+.age strong {
+  font-family: var(--ui);
+  font-weight: 500;
+  font-size: 44px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.age p,
+.toc > p,
+.from {
+  color: color-mix(in oklab, var(--ink) 45%, var(--soft));
+}
+
+.toc ol {
+  margin-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+
+.toc a {
+  display: grid;
+  grid-template-columns: 1.9em 1fr;
+  padding: 6px 0;
+  line-height: 1.35;
+  transition: color 0.25s;
+}
+
+.toc a span {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.toc a:hover {
+  color: var(--accent);
+}
+
+/* ---- the text ---- */
+.text {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2 * var(--edge), 640px);
+  margin: 0 auto;
+  padding: 12svh 0 16svh;
+  font-family: var(--body);
+  font-size: clamp(18px, 1.36vw, 21px);
+  line-height: 1.74;
+}
+
+.text section + section {
+  margin-top: 22svh;
+}
+
+.text section {
+  scroll-margin-top: 14svh;
+}
+
+.text h2 {
+  margin-bottom: 0.62em;
+  font-size: clamp(34px, 4vw, 62px);
+  line-height: 1.04;
+}
+
+.text h2 span {
+  display: block;
+  margin-bottom: 0.16em;
+  color: var(--accent);
+}
+
+.text h2[data-voice="horio"] {
+  font-size: clamp(50px, 6vw, 92px);
+  line-height: 0.9;
+}
+
+.text h2[data-voice="us-irlee"] {
+  font-size: clamp(25px, 2.9vw, 44px);
+  line-height: 1.2;
+}
+
+.block + .block {
+  margin-top: 0.95em;
+}
+
+/* a conversation keeps closer together */
+.block:has(> [data-say]) + .block:has(> [data-say]) {
+  margin-top: 0.42em;
+}
+
+.text p {
+  hanging-punctuation: first;
+}
+
+.text blockquote {
+  margin: 0.6em 0;
+  padding-left: 1.3em;
+  color: var(--soft);
+  font-style: italic;
+  position: relative;
+}
+
+.text blockquote::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  bottom: 0.3em;
+  width: 1px;
+  background: var(--accent);
+}
+
+.text [data-kind="note"] {
+  color: color-mix(in oklab, var(--ink) 78%, var(--soft));
+}
+
+.text [data-kind="end"] {
+  margin-top: 3.4em;
+  color: color-mix(in oklab, var(--accent) 76%, var(--ink));
+  text-align: center;
+}
+
+/* the paragraph you stopped at */
+.text [data-here] {
+  animation: here 3.2s ease-out;
+}
+
+@keyframes here {
+  0%,
+  45% {
+    background: color-mix(in oklab, var(--accent) 20%, transparent);
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--accent) 20%, transparent);
+  }
+}
+
+/* ---- pictures on wide screens: one fixed stage, placed by the form ---- */
+.stage {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 50vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.stage[data-place="right"] {
+  left: auto;
+  right: 0;
+}
+
+.stage[data-place="full"] {
+  left: auto;
+  right: 0;
+  width: 72vw;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- pictures inside the text ---- */
+.inline {
+  position: relative;
+  display: block;
+  margin: 1.4em calc(-1 * var(--edge)) 0.8em;
+  aspect-ratio: 4 / 3.6;
+  overflow: clip;
+}
+
+.inline[data-upright] {
+  aspect-ratio: 4 / 5;
+}
+
+/* no frame: the edge of a picture is mist */
+.shot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: clip;
+  container-type: size;
+  mask: url("/art/mist/a.webp") center / 100% 100% no-repeat;
+}
+
+[data-mist="b"] > .shot {
+  mask-image: url("/art/mist/b.webp");
+}
+
+[data-mist="wide"] > .shot {
+  mask-image: url("/art/mist/wide.webp");
+}
+
+/* as large as the box needs it, so a place in the picture stays a place in the picture */
+.full {
+  --w: max(100cqw, 100cqh * var(--r));
+  --u: calc(var(--w) / var(--r));
+  position: absolute;
+  left: calc((100cqw - var(--w)) * var(--fx));
+  top: calc((100cqh - var(--u)) * var(--fy));
+  display: block;
+  width: var(--w);
+  height: var(--u);
+}
+
+.full img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- the small lives in them ---- */
+.inline i {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.smoke {
+  left: 0;
+  bottom: 0;
+  height: 60%;
+  min-width: 200%;
+  aspect-ratio: 20 / 3;
+  background: url("/art/mist/smoke.webp") 0 0 / 50% 100% repeat-x;
+  opacity: 0.7;
+}
+
+.flakes {
+  inset: -420px 0 0 -420px;
+  background: url("/art/mist/flakes.webp") 0 0 / 420px 420px;
+}
+
+.dim {
+  inset: 0;
+  background: #04070a;
+  opacity: 0;
+}
+
+.full > i {
+  width: calc(var(--u) * var(--s, 0.2) * 2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.full > :is([data-life="glow"], [data-life="flame"], [data-life="blink"], [data-life="signal"]) {
+  background: radial-gradient(closest-side, rgba(4, 4, 5, 0.86), rgba(4, 4, 5, 0.5) 45%, transparent);
+  opacity: 0;
+}
+
+.full > :is([data-life="left"], [data-life="right"]) {
+  width: calc(var(--u) * var(--s, 1) * 0.3);
+  background: radial-gradient(closest-side, rgba(176, 194, 206, 0.5), rgba(176, 194, 206, 0.16) 55%, transparent);
+  opacity: 0;
+}
+
+.full > [data-life="steam"] {
+  width: calc(var(--u) * var(--s, 1) * 0.11);
+  aspect-ratio: 1 / 2.6;
+  translate: -50% -100%;
+}
+
+.full > [data-life="steam"]::before,
+.full > [data-life="steam"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgba(206, 200, 188, 0.4), transparent);
+  opacity: 0;
+}
+
+.full > [data-life="pulse"] {
+  width: calc(var(--w) * var(--s));
+  height: 5%;
+  aspect-ratio: auto;
+  translate: 0 -50%;
+  overflow: clip;
+}
+
+.full > [data-life="pulse"]::before {
+  content: "";
+  position: absolute;
+  inset: 34% 60% 34% 0;
+  background: linear-gradient(90deg, transparent, rgba(90, 255, 150, 0.75) 88%, #e6ffee);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .full {
+    animation: near 17s ease-in-out infinite alternate;
+  }
+
+  .smoke {
+    animation: drift 46s linear infinite;
+  }
+
+  .flakes {
+    animation: snowing 11s linear infinite;
+  }
+
+  .dim {
+    animation: sink 9s ease-in-out infinite;
+  }
+
+  .full > [data-life="glow"] {
+    animation: tremble 5.3s linear infinite;
+  }
+
+  .full > [data-life="flame"] {
+    animation: tremble 2.9s linear infinite;
+  }
+
+  .full > [data-life="blink"] {
+    animation: blink 1.5s ease-in-out infinite;
+  }
+
+  .full > [data-life="signal"] {
+    animation: signal 7s linear infinite;
+  }
+
+  .full > [data-life="left"] {
+    --go: -78%;
+    animation: breath 4.8s ease-out infinite;
+  }
+
+  .full > [data-life="right"] {
+    --go: 78%;
+    animation: breath 4.8s ease-out infinite;
+  }
+
+  .full > [data-life="steam"]::before {
+    animation: steam 4.6s linear infinite;
+  }
+
+  .full > [data-life="steam"]::after {
+    animation: steam 4.6s -2.1s linear infinite;
+  }
+
+  .full > [data-life="pulse"]::before {
+    animation: pulse 2.6s linear infinite;
+  }
+
+  /* only what can be seen may move */
+  .inline:not([data-in="true"]) [data-life]::before,
+  .inline:not([data-in="true"]) [data-life]::after,
+  .inline:not([data-in="true"]) :is(.full, .smoke, .flakes, .dim, [data-life]) {
+    animation-play-state: paused;
+  }
+
+  /* the picture comes out of the mist and goes back into it */
+  @supports (animation-timeline: view()) {
+    .shot {
+      animation: letIn linear both;
+      animation-timeline: view();
+      animation-range: entry 15% exit 90%;
+    }
+  }
+}
+
+@keyframes near {
+  to {
+    transform: scale(1.055);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes snowing {
+  to {
+    transform: translate3d(420px, 420px, 0);
+  }
+}
+
+@keyframes sink {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+  58%,
+  70% {
+    opacity: 0.58;
+  }
+}
+
+@keyframes tremble {
+  0%,
+  100% {
+    opacity: 0.08;
+  }
+  9% {
+    opacity: 0.34;
+  }
+  17% {
+    opacity: 0.1;
+  }
+  31% {
+    opacity: 0.26;
+  }
+  44% {
+    opacity: 0;
+  }
+  58% {
+    opacity: 0.4;
+  }
+  66% {
+    opacity: 0.12;
+  }
+  83% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes blink {
+  0%,
+  40%,
+  100% {
+    opacity: 0;
+  }
+  55%,
+  88% {
+    opacity: 0.8;
+  }
+}
+
+/* three flashes, then the dark waits */
+@keyframes signal {
+  0%,
+  5%,
+  12%,
+  22%,
+  29%,
+  39%,
+  46%,
+  100% {
+    opacity: 1;
+  }
+  8%,
+  25%,
+  42% {
+    opacity: 0;
+  }
+}
+
+@keyframes breath {
+  0% {
+    opacity: 0;
+    transform: scale(0.16);
+  }
+  12% {
+    opacity: 0.85;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--go), -26%) scale(1.1);
+  }
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translate(0, 24%) scale(0.5, 0.6);
+  }
+  35% {
+    opacity: 0.8;
+    transform: translate(-9%, 4%) scale(0.85, 0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(13%, -32%) scale(1.5, 1.1);
+  }
+}
+
+@keyframes pulse {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* ---- the text arrives ---- */
+.text h2 b {
+  display: inline-block;
+  font-weight: inherit;
+}
+
+.text [data-wait] {
+  opacity: 0;
+}
+
+.text [data-come] {
+  animation: settle 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.text [data-say][data-come] {
+  animation-name: speak;
+}
+
+.text h2[data-come] {
+  animation: none;
+}
+
+.text h2[data-come] span {
+  animation: settle 0.7s ease-out;
+}
+
+/* every story says its chapter titles in its own way */
+.text h2[data-come] b {
+  animation: thaw 1.5s 0.12s ease-out backwards;
+}
+
+[data-form="lake"] .text h2[data-come] b {
+  animation: twin 1.9s 0.1s cubic-bezier(0.2, 0.6, 0.2, 1) backwards;
+}
+
+[data-form="road"] .text h2[data-come] b {
+  animation: lamp 1.7s linear backwards;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes speak {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+
+@keyframes thaw {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(1.05);
+  }
+}
+
+@keyframes twin {
+  from {
+    opacity: 0;
+    text-shadow:
+      0.55em 0 0 color-mix(in srgb, var(--accent) 70%, transparent),
+      -0.55em 0 0 color-mix(in srgb, var(--ink) 40%, transparent);
+  }
+  30% {
+    opacity: 0.8;
+  }
+}
+
+/* a street lamp that has to think about it: two flashes, then it stays on */
+@keyframes lamp {
+  0%,
+  12%,
+  30%,
+  52% {
+    opacity: 0.06;
+  }
+  16%,
+  26% {
+    opacity: 0.85;
+  }
+  58%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media print {
+  .text [data-wait] {
+    opacity: 1;
+  }
+}
+
+/* ---- which chapter, and the way to the others ---- */
+.where {
+  position: fixed;
+  z-index: 5;
+  left: calc(var(--edge) - 10px);
+  bottom: 22px;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 14px 6px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s,
+    visibility 0s 0.6s,
+    color 0.2s;
+}
+
+.where[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.9s,
+    color 0.2s;
+}
+
+.where strong {
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.where strong {
+  animation: settle 0.5s ease-out;
+}
+
+.where:hover {
+  color: var(--ink);
+}
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 24px;
+  padding: 80px var(--edge) max(28px, env(safe-area-inset-bottom));
+  background: linear-gradient(color-mix(in srgb, var(--bg) 82%, transparent), var(--bg) 40%);
+  overflow-y: auto;
+}
+
+.sheet ol {
+  width: min(100%, 760px);
+}
+
+.sheet a {
+  display: grid;
+  grid-template-columns: 1.7em 1fr;
+  padding: 9px 0;
+  font-size: 25px;
+  line-height: 1.15;
+}
+
+.sheet ol[data-voice="us-irlee"] a {
+  font-size: 18px;
+}
+
+.sheet a span {
+  color: var(--soft);
+}
+
+.sheet a[aria-current="true"] {
+  color: var(--accent);
+}
+
+.close {
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+}
+
+/* ---- after the story ---- */
+.next {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 60px;
+  padding: clamp(56px, 9vw, 120px) var(--edge);
+  border-top: 1px solid var(--rule);
+  background: var(--bg);
+}
+
+.next span {
+  display: block;
+  color: var(--soft);
+}
+
+.next strong {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(42px, 7vw, 116px);
+  line-height: 1;
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
+  transition: text-decoration-color 0.3s;
+}
+
+.next strong[data-voice="horio"] {
+  font-weight: 800;
+  font-size: clamp(64px, 10vw, 170px);
+  line-height: 0.86;
+}
+
+.next strong[data-voice="us-irlee"] {
+  font-size: clamp(32px, 5.4vw, 92px);
+}
+
+.next a:hover strong {
+  text-decoration-color: var(--accent);
+}
+
+@keyframes letIn {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  34%,
+  76% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Ус ирлээ: the name runs across the pane, the facts lie along the sill */
+@media (min-width: 1000px) {
+  .top[data-form="road"] {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+    grid-template-rows: 1fr auto;
+    align-items: start;
+    gap: 5svh clamp(40px, 6vw, 110px);
+    padding-top: calc(var(--nav-h) + 9svh);
+  }
+
+  .top[data-form="road"] .lead {
+    display: contents;
+  }
+
+  .top[data-form="road"] .name {
+    grid-column: 1 / -1;
+  }
+
+  .top[data-form="road"] .side {
+    grid-template-columns: minmax(180px, 0.55fr) 1fr;
+    gap: 32px clamp(28px, 4vw, 72px);
+  }
+
+  .top[data-form="road"] .age {
+    align-content: start;
+  }
+}
+
+/* Та хоёр: everything stands on the middle line, and the name has a second one under the ice */
+.top[data-form="lake"] {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  justify-items: center;
+  gap: 34px;
+  padding-bottom: clamp(28px, 5svh, 60px);
+  text-align: center;
+}
+
+.top[data-form="lake"] h1 {
+  position: relative;
+  margin-bottom: 0.62em;
+  font-size: clamp(74px, min(12vw, 21svh), 210px);
+}
+
+.top[data-form="lake"] h1::after {
+  content: attr(data-title);
+  position: absolute;
+  inset: 78% 0 auto;
+  color: #a9c4d0;
+  opacity: 0.34;
+  filter: blur(2.5px);
+  transform: scaleY(-0.8);
+  mask-image: linear-gradient(transparent 22%, #000);
+  pointer-events: none;
+}
+
+.top[data-form="lake"] .synopsis {
+  margin: 0 auto;
+  max-width: 41em;
+  gap: 0.5em;
+}
+
+.top[data-form="lake"] .acts {
+  margin-top: 24px;
+}
+
+.top[data-form="lake"] .acts {
+  justify-content: center;
+}
+
+.top[data-form="lake"] .side {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 18px;
+  width: min(100%, 860px);
+}
+
+.top[data-form="lake"] .age {
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 20px;
+  max-width: 30em;
+  text-align: left;
+}
+
+.top[data-form="lake"] .toc ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 26px;
+  padding-top: 6px;
+}
+
+.top[data-form="lake"] .toc a {
+  grid-template-columns: auto auto;
+  gap: 9px;
+}
+
+/* a short story: one page with a candle under the name */
+.top[data-form="book"] {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 40px;
+  padding-bottom: 24svh;
+  text-align: center;
+}
+
+.top[data-form="book"] :is(.synopsis, .age) {
+  margin: 0 auto;
+}
+
+.top[data-form="book"] .acts {
+  justify-content: center;
+}
+
+.top[data-form="book"] .side {
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 24px 64px;
+  text-align: left;
+}
+
+.top[data-form="book"] .age {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 18px;
+  max-width: 26em;
+}
+
+@media (max-width: 860px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    gap: 40px;
+    padding-top: 104px;
+  }
+
+  .side {
+    gap: 26px;
+  }
+
+  .age {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .toc a {
+    padding: 10px 0;
+  }
+
+  .top[data-form="book"] {
+    padding-bottom: 20svh;
+  }
+
+  .top[data-form="book"] .side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 699px) {
+  .text {
+    font-size: 18px;
+    line-height: 1.68;
+  }
+
+  .sheet a {
+    font-size: 25px;
+  }
+
+  .where {
+    bottom: 14px;
+  }
+}
+
+/* what a form lays over and under the text starts where the text starts */
+.body {
+  position: relative;
+}

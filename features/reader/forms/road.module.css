@@ -1,0 +1,80 @@
+/* Ус ирлээ. The picture fills the screen behind the text; the street runs along the bottom. */
+.road {
+  position: fixed;
+  z-index: 3;
+  inset: auto 0 0;
+  height: 116px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 86%, transparent) 34%, var(--bg));
+  /* not quite zero: painted while the title is read, so that the first scroll does not wait for it */
+  opacity: 0.002;
+  pointer-events: none;
+  transition: opacity 0.7s;
+}
+
+.road[data-on="true"] {
+  opacity: 1;
+  transition: opacity 1.2s;
+}
+
+.road canvas {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 104px;
+}
+
+/* the window beside the text; a picture is a place where somebody wiped it */
+.pane {
+  position: fixed;
+  z-index: 0;
+  inset: 0 0 0 auto;
+  width: 58vw;
+  opacity: 0.002;
+  pointer-events: none;
+  background: url("/art/pane.webp") 100% 50% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 26%);
+  transition: opacity 1.4s;
+}
+
+.pane[data-on="true"] {
+  opacity: 1;
+}
+
+:global([data-form="road"]) {
+  --road: 116px;
+}
+
+:global([data-form="road"]) :global(#unshih) {
+  padding-bottom: 34svh;
+}
+
+@media (min-width: 1000px) {
+  :global([data-form="road"]) :global(#unshih) {
+    width: min(600px, 36vw);
+    margin-left: calc(var(--edge) + 1.5vw);
+  }
+
+  :global([data-form="road"]) :global(#unshih figure) {
+    display: none;
+  }
+}
+
+@media (max-width: 999px) {
+  .road {
+    height: 74px;
+  }
+
+  .road canvas {
+    height: 62px;
+  }
+
+  .pane {
+    display: none;
+  }
+
+  /* the picture is as wide as the phone and rises out of the dark */
+  :global([data-form="road"]) :global(#unshih figure) {
+    margin-inline: calc(50% - 50vw);
+    aspect-ratio: 4 / 4.2;
+  }
+}
