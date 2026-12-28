@@ -34,12 +34,22 @@ const frames = (prefix) =>
     .sort()
     .map((f) => path.join(REN, f));
 
-if (run("logo")) {
-  // the crescent and the open book, without the words under them
-  const emblem = sharp(path.join(SRC, "logo/emblem.png")).extract({ left: 262, top: 8, width: 1010, height: 530 });
-  job("logo", sharp(await emblem.png().toBuffer()).resize({ width: 232 }).webp({ quality: 88 }), "art/emblem.webp");
-  job("logo", sharp(await emblem.png().toBuffer()).resize(180, 180, { fit: "contain", background: "#050909" }).flatten({ background: "#050909" }).png(), "../app/apple-icon.png");
-  job("logo", sharp(await emblem.png().toBuffer()).resize(64, 64, { fit: "contain", background: "#0000" }).png(), "../app/icon.png");
+if (run("logo") && existsSync(path.join(SRC, "logo/dreadgate.png"))) {
+  // the gate over the open book, and the name under it: bone on black, so the brightness is the shape
+  const cut = async (left, top, width, height) => {
+    const a = await sharp(path.join(SRC, "logo/dreadgate.png")).extract({ left, top, width, height }).removeAlpha().greyscale().linear(1.09, -6).raw().toBuffer();
+    return sharp({ create: { width, height, channels: 3, background: "#f9edd5" } }).joinChannel(a, { raw: { width, height, channels: 1 } }).png().toBuffer();
+  };
+  const gate = await cut(280, 168, 694, 602);
+  const name = await cut(164, 786, 932, 186);
+  job("logo", sharp(gate).resize({ width: 232 }).webp({ quality: 90 }), "art/emblem.webp");
+  job("logo", sharp(name).resize({ width: 480 }).webp({ quality: 90 }), "art/name.webp");
+  mkdirSync(path.join(REN, "corridor"), { recursive: true });
+  job("logo", sharp(gate).png(), "../art/renders/corridor/gate.png"); // for the premium door
+  for (const [size, file] of [[180, "apple-icon"], [64, "icon"]]) {
+    const w = Math.round(size * 0.8);
+    job("logo", sharp({ create: { width: size, height: size, channels: 3, background: "#050909" } }).composite([{ input: await sharp(gate).resize({ width: w }).png().toBuffer() }]).png(), `../app/${file}.png`);
+  }
 }
 
 if (run("stories")) {
@@ -126,14 +136,22 @@ async function board(files, cols, w, h, file, quality, light = 1) {
   job("board", sharp(flat).webp({ quality, alphaQuality: 80, effort: 5 }), file);
 }
 
-if (run("corridor") && existsSync(path.join(REN, "corridor/wall.png"))) {
+if (run("corridor") && existsSync(path.join(REN, "corridor/stair-gate.png"))) {
   // how wide each picture is on a large screen; a phone gets six tenths of it
-  const list = { wall: 2700, plain: 2700, floor: 1764, ceiling: 1260, end: 1170, figure: 300, ...Object.fromEntries([1, 2, 3, 4].flatMap((i) => [[`door-${i}`, 644], [`room-${i}`, 1500]])) };
+  const list = { wall: 2700, plain: 2700, "stair-foot": 2700, "stair-ground": 1512, "stair-side": 2800, "stair-top": 2100, "stair-front": 748, "stair-rail": 1900, "stair-gate": 1248, ceiling: 1260, figure: 300, ...Object.fromEntries([1, 2, 3, 4].flatMap((i) => [[`door-${i}`, 644], [`room-${i}`, 1500]])) };
   for (const [k, w] of Object.entries(list))
     for (const [dir, by] of [["corridor", 1], ["corridor/s", 0.6]]) {
       const img = sharp(path.join(REN, `corridor/${k}.png`)).resize({ width: Math.round(w * by) });
-      job("corridor", (k === "figure" || k === "wall" ? img : img.removeAlpha()).webp({ quality: k.startsWith("room") ? 78 : 72, alphaQuality: 80, effort: 5 }), `art/${dir}/${k}.webp`);
+      job("corridor", (["figure", "wall", "stair-foot"].includes(k) ? img : img.removeAlpha()).webp({ quality: k.startsWith("room") ? 78 : 72, alphaQuality: 80, effort: 5 }), `art/${dir}/${k}.webp`);
     }
+  // the light behind the gate, with the glow it has in the eye
+  const fire = await sharp(path.join(REN, "corridor/stair-fire.png")).removeAlpha().linear([1, 0.34, 0.16], [0, -8, -8]).png().toBuffer();
+  const { width, height } = await sharp(fire).metadata();
+  const glow = (s, k) => sharp(fire).removeAlpha().blur(s).linear(k, 0).png().toBuffer();
+  const lit = await sharp(fire).removeAlpha().composite([{ input: await glow(width / 90, 0.9), blend: "screen" }, { input: await glow(width / 24, 0.9), blend: "screen" }]).png().toBuffer();
+  // it must not end at the edge of the picture
+  const edge = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><linearGradient id="g"><stop offset="0"/><stop offset=".14" stop-color="#fff"/><stop offset=".86" stop-color="#fff"/><stop offset="1"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`);
+  for (const [dir, w] of [["corridor", 936], ["corridor/s", 560]]) job("corridor", sharp(await sharp(lit).composite([{ input: edge, blend: "multiply" }]).png().toBuffer()).resize({ width: w }).webp({ quality: 80, effort: 5 }), `art/${dir}/stair-fire.webp`);
 }
 
 if (run("traces") && existsSync(path.join(REN, "truck.png"))) {

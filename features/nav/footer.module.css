@@ -9,8 +9,12 @@
 }
 
 .foot img {
-  width: 60px;
+  width: 52px;
   height: auto;
+}
+
+.foot .name {
+  width: 140px;
 }
 
 .note {

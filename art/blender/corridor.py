@@ -1,7 +1,8 @@
 """Everything the night corridor on the front page is made of, as flat pictures with the light already in them.
 
 blender -b -P art/blender/corridor.py -- <job> --out x.png [--samples 64] [--scale 1]
-jobs: wall plain floor ceiling end figure, door-<1..4>, room-<1..4>
+jobs: wall plain floor ceiling end figure, door-<1..4>, room-<1..4>,
+      stair-<side|top|front|rail|foot|ground|gate|fire>
 The corridor is 2.6 m wide and 2.9 m high; one wall piece is 6 m long with a doorway 1.06 x 2.16 m in its middle.
 The rooms need MPFB (see figures.py); the people in them are only seen against the light.
 """
@@ -62,7 +63,7 @@ def sky(name, *args):
 
 
 C.reset()
-C.setup_cycles(a.samples, a.job == "wall" or a.job.startswith("figure"))
+C.setup_cycles(a.samples, a.job in ("wall", "stair-foot") or a.job.startswith("figure"))
 
 
 def ortho(loc, rot, size):
@@ -328,6 +329,8 @@ def door(n):
 job = a.job.split("-")
 if job[0] in ("room", "figure"):
     exec(compile((HERE / "rooms.py").read_text(encoding="utf8"), "rooms.py", "exec"))
+elif job[0] == "stair":
+    exec(compile((HERE / "stairs.py").read_text(encoding="utf8"), "stairs.py", "exec"))
 else:
     {"wall": wall, "plain": lambda: wall(False), "end": end, "floor": floor, "ceiling": ceiling, "door": lambda: door(int(job[1]))}[job[0]]()
 print("DONE", out)

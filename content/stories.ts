@@ -44,7 +44,7 @@ export type Story = {
   synopsis: string[];
   skin: SkinName;
   form: FormName;
-  /** Its door in the corridor on the front page: public/art/corridor/door-N.webp and room-N.webp. */
+  /** Its door on the ground floor of the front page: public/art/corridor/door-N.webp and room-N.webp. */
   door: number;
   pictures: Picture[];
 };
@@ -55,6 +55,15 @@ export type Part = {
   genre: string;
   hook: string;
   pictures?: Picture[];
+};
+
+/** The gate at the top of the stairs. It has no stories yet, so it does not open. */
+export const PREMIUM = {
+  slug: "premium",
+  title: "Premium",
+  facts: "Удахгүй нээгдэнэ",
+  hook: "Энэ хаалганы цаана Premium уншигчдад зориулсан зохиолууд байх болно.",
+  door: 0,
 };
 
 /** Newest first. */

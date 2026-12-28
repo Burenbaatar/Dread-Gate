@@ -3,7 +3,7 @@ import { fontVars } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Midnight Library", template: "%s | Midnight Library" },
+  title: { default: "DreadGate", template: "%s | DreadGate" },
   description: "Монгол аймшгийн зохиолын үзэсгэлэн. Харанхуйд хэн нэгэн байна.",
 };
 

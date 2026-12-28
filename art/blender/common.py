@@ -1,4 +1,4 @@
-"""Shared helpers for the Midnight Library renders (Blender 5, Cycles)."""
+"""Shared helpers for the DreadGate renders (Blender 5, Cycles)."""
 import math
 import os
 import pathlib

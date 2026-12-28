@@ -7,7 +7,6 @@ import s from "./nav.module.css";
 
 const LINKS = [
   { id: "uzesgelen", label: "Үзэсгэлэн" },
-  { id: "shine", label: "Шинэ" },
   { id: "zohioluud", label: "Бүх зохиол" },
 ];
 
@@ -100,12 +99,11 @@ export function Nav({ mode }: { mode: "home" | "reading" }) {
 
   return (
     <header className={s.bar} data-hidden={hidden && !open} data-solid={solid} data-open={open}>
-      <Link href="/" className={s.brand} onClick={() => setOpen(false)} aria-label="Midnight Library, нүүр">
+      <Link href="/" className={s.brand} onClick={() => setOpen(false)} aria-label="DreadGate, нүүр">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/art/emblem.webp" alt="" width={58} height={44} />
-        <span className={s.word}>
-          Midnight <span>Library</span>
-        </span>
+        <img src="/art/emblem.webp" alt="" width={46} height={40} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={s.word} src="/art/name.webp" alt="" width={130} height={26} />
       </Link>
 
       <nav className={s.pill} ref={pill} aria-label="Үндсэн цэс">
