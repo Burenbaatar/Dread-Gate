@@ -4,15 +4,17 @@
   initial-value: 0%;
 }
 
+/* scrolling walks, and the stage stays where it is */
 .section {
   position: relative;
+  height: calc((var(--len) + 1) * 100svh);
   background: #010202;
 }
 
 .stage {
-  position: relative;
+  position: sticky;
+  top: 0;
   height: 100svh;
-  min-height: 560px;
   overflow: clip;
   isolation: isolate;
 }
@@ -308,7 +310,13 @@
     transform 0.35s;
 }
 
-.doors li[data-on="true"] {
+.doors li[data-side="right"] {
+  left: auto;
+  right: var(--edge);
+  transform: translate(22px, -50%);
+}
+
+.doors li[data-side][data-on="true"] {
   opacity: 1;
   pointer-events: auto;
   transform: translate(0, -50%);
@@ -361,6 +369,37 @@
   display: flex;
   align-items: center;
   gap: 28px;
+}
+
+/* ---- the end of the corridor, and how to walk there ---- */
+.last,
+.cue {
+  position: absolute;
+  inset: auto var(--edge) max(12svh, 96px);
+  opacity: 0;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.last[data-on="true"],
+.cue[data-on="true"] {
+  opacity: 1;
+  transition: opacity 0.9s 0.3s;
+}
+
+.last {
+  color: var(--bone);
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 62px);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.cue {
+  bottom: 30px;
+  color: #a9b4ae;
+  font-size: 15px;
 }
 
 /* ---- from door to door, without going back ---- */
@@ -461,7 +500,17 @@
   }
 }
 
+@media (max-height: 560px) {
+  .cue {
+    display: none;
+  }
+}
+
 @media (max-width: 860px) {
+  .list {
+    width: 60vw;
+  }
+
   .word {
     display: none;
   }
@@ -496,7 +545,11 @@
     background: linear-gradient(transparent, rgba(1, 3, 3, 0.86) 26%);
   }
 
-  .doors li {
+  .cue {
+    display: none;
+  }
+
+  .doors li[data-side] {
     top: auto;
     left: var(--edge);
     right: var(--edge);
@@ -505,7 +558,7 @@
     transform: translateY(16px);
   }
 
-  .doors li[data-on="true"] {
+  .doors li[data-side][data-on="true"] {
     transform: none;
   }
 
@@ -524,9 +577,13 @@
 }
 
 /* ---- without the stairs: the list alone, and every name leads straight to its story ---- */
+.section[data-flat],
 .section[data-flat] .stage {
+  position: relative;
   height: auto;
-  min-height: 0;
+}
+
+.section[data-flat] .stage {
   padding: 14svh var(--edge) 10svh;
 }
 

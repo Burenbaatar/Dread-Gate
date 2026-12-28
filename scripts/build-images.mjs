@@ -138,7 +138,7 @@ async function board(files, cols, w, h, file, quality, light = 1) {
 
 if (run("corridor") && existsSync(path.join(REN, "corridor/stair-gate.png"))) {
   // how wide each picture is on a large screen; a phone gets six tenths of it
-  const list = { wall: 2700, plain: 2700, "stair-foot": 2700, "stair-ground": 1512, "stair-side": 2800, "stair-top": 2100, "stair-front": 748, "stair-rail": 1900, "stair-gate": 1248, ceiling: 1260, figure: 300, ...Object.fromEntries([1, 2, 3, 4].flatMap((i) => [[`door-${i}`, 644], [`room-${i}`, 1500]])) };
+  const list = { wall: 2700, plain: 2700, floor: 1764, end: 1170, "stair-foot": 3000, "stair-ground": 1512, "stair-side": 2800, "stair-top": 2100, "stair-front": 748, "stair-rail": 1900, "stair-gate": 1248, ceiling: 1260, figure: 300, ...Object.fromEntries([1, 2, 3, 4].flatMap((i) => [[`door-${i}`, 644], [`room-${i}`, 1500]])) };
   for (const [k, w] of Object.entries(list))
     for (const [dir, by] of [["corridor", 1], ["corridor/s", 0.6]]) {
       const img = sharp(path.join(REN, `corridor/${k}.png`)).resize({ width: Math.round(w * by) });

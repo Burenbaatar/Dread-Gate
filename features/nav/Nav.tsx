@@ -10,6 +10,11 @@ const LINKS = [
   { id: "zohioluud", label: "Бүх зохиол" },
 ];
 
+/** The address already names this section, so the link alone would not move the page. */
+const again = (id: string) => {
+  if (window.location.hash === `#${id}`) document.getElementById(id)?.scrollIntoView();
+};
+
 /** home: the marker follows the section on screen. reading: hides while scrolling down. */
 export function Nav({ mode }: { mode: "home" | "reading" }) {
   const [active, setActive] = useState(mode === "home" ? 0 : -1);
@@ -108,7 +113,7 @@ export function Nav({ mode }: { mode: "home" | "reading" }) {
 
       <nav className={s.pill} ref={pill} aria-label="Үндсэн цэс">
         {LINKS.map((l, i) => (
-          <Link key={l.id} href={`/#${l.id}`} aria-current={active === i ? "true" : undefined}>
+          <Link key={l.id} href={`/#${l.id}`} aria-current={active === i ? "true" : undefined} onClick={() => again(l.id)}>
             {l.label}
           </Link>
         ))}
@@ -124,7 +129,14 @@ export function Nav({ mode }: { mode: "home" | "reading" }) {
       <div className={s.sheet} id="tses" hidden={!open}>
         <nav aria-label="Цэс">
           {LINKS.map((l) => (
-            <Link key={l.id} href={`/#${l.id}`} onClick={() => setOpen(false)}>
+            <Link
+              key={l.id}
+              href={`/#${l.id}`}
+              onClick={() => {
+                setOpen(false);
+                again(l.id);
+              }}
+            >
               {l.label}
             </Link>
           ))}

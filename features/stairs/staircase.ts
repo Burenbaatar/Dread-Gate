@@ -1,5 +1,5 @@
 import { clamp, lerp, smooth } from "@/lib/math";
-import { Climber, DEEP, DOOR, FOOT, GATE, PREMIUM, RISE, SEG, TALL, TOP, WELL, behind, doorX, slope, type Pose } from "./climb";
+import { Climber, DOOR, FOOT, GATE, HALF, HALL, PREMIUM, RISE, SEG, TALL, TOP, WELL, behind, doorZ, sideOf, slope, type Pose } from "./climb";
 
 type V3 = [number, number, number];
 
@@ -17,25 +17,30 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 void main(){
   vec4 x=texture(T,uv); vec3 c=pow(x.rgb,vec3(2.2)); float al=A;
-  if(K<.5||K>3.5&&K<5.5){   // walls, steps, doors
+  if(K<.5||K>3.5&&K<5.5||K>6.5){ // walls, floors, steps, doors
     if(x.a<.5)discard;
     vec3 l=vec3(.004,.0075,.008),lamp=vec3(.60,.565,.47);
-    if(w.z<.001||K<.5&&abs(w.x)>1.32){
-      for(int i=0;i<8;i++){float d=(w.x-6.*(B+float(i)))/2.1;l+=L[i]*lamp/(1.+d*d*d*d*.8+d*d*.7);}
-      // what falls out of the open door
-      float far=max(0.,-w.z),beam=smoothstep(-.05,.45,.50+.62*far-abs(w.x-D.x));
-      l+=G*D.z*beam*(.04+smoothstep(.02,.5,far))*exp(-far*.42)*(.45+.55*smoothstep(2.6,.2,w.y));
-      // the gate shines down the stairs
-      float r=length(vec2(w.x,w.z*.8));
-      l+=vec3(.50,.035,.012)*Z.z*smoothstep(3.4,.4,r)*.35;
-    }else{                  // on the stairs: the lamp of the hall, a weak one on the way, and the gate
+    float y=abs(w.y);
+    if(w.z<.001){             // the hall: its own lamp, and what comes down from the gate
+      float d=length(vec2(w.x-1.5,w.z+1.7))/2.7,r=length(vec2(w.x-3.,w.z*.8));
+      l+=Z.x*lamp/(1.+d*d*.7+d*d*d*d*.5)+vec3(.50,.035,.012)*Z.z*smoothstep(3.2,.4,r)*.35;
+    }else if(w.x>1.5&&w.z<7.4){ // the stairs: the lamp of the hall, a weak one on the way, and the gate
       float a=w.z/2.3,b=(w.z-3.4)/1.7,e=7.3-w.z;
-      l+=lamp*(Z.x/(1.+a*a*1.3+a*a*a*a*.5)+Z.y/(1.+b*b+b*b*b*b));
+      l+=lamp*(.62*Z.x/(1.+a*a*1.3+a*a*a*a*.5)+Z.y/(1.+b*b+b*b*b*b));
       l+=vec3(.95,.075,.022)*Z.z*(.16+1./(1.+e*e*.42));
+    }else{                    // the corridor: a lamp over every door
+      for(int i=0;i<8;i++){float d=(w.z-6.*(B+float(i))+3.)/2.1;l+=L[i]*lamp/(1.+d*d*d*d*.8+d*d*.7);}
+      // what falls out of the open door
+      float far=abs(w.x-D.x),beam=smoothstep(-.05,.45,.50+.62*far-abs(w.z-D.y));
+      l+=G*D.z*beam*(.04+smoothstep(.02,.5,far))*exp(-far*.42)*(.45+.55*smoothstep(2.6,.2,y));
     }
     c*=l*C;
     // the edge of a step catches the light, its face falls away from it
-    if(K>4.5) c*=mix(.45,.95,q.y);
+    if(K>6.5){                // the floor of the corridor lets you see a little of what stands on it
+      float wet=smoothstep(.62,.36,vn(w.xz*vec2(2.1,.9))+.35*vn(w.xz*5.)-.18);
+      float look=pow(1.-clamp(normalize(E-w).y,0.,1.),2.2);
+      al=1.-clamp(.10+.62*look+.30*wet,0.,.80);
+    }else if(K>4.5) c*=mix(.45,.95,q.y);
     else if(K>3.5) c*=1.25+.8*smoothstep(.10,.01,q.x);
   }else if(K<1.5){          // the world behind a door
     vec2 r=uv*vec2(4.8,5.7);
@@ -48,14 +53,15 @@ void main(){
       vec2 e=(vec2(h21(id+f*3.1),h21(id.yx+f*5.7))-.5)*.7;
       c+=mix(vec3(.55,.42,.27),vec3(.42,.52,.60),step(1.5,M))*A*smoothstep(.07,.0,length(fract(s)-.5-e))*step(.55,h21(id+9.*f))*(.40-.08*f)*smoothstep(1.,.25,uv.y);}
   }else if(K>5.5){          // the light behind the gate, and somebody who walks past it
-    c*=A*(1.-.94*smoothstep(.40,.16,abs(w.x-M))*smoothstep(4.95,4.6,w.y)); al=0.;
+    c*=A*(1.-.94*smoothstep(.40,.16,abs(w.x-3.-M))*smoothstep(4.95,4.6,w.y)); al=0.;
   }else if(K<2.5){          // somebody
     c=vec3(.0016,.0024,.0024)+c*.10; al=x.a*A;
   }else{                    // light under a closed door
     c=G*exp(-(1.-uv.y)*(1.-uv.y)*7.)*smoothstep(0.,.12,uv.x)*smoothstep(1.,.88,uv.x); al=1.; c*=A; o=vec4(pow(c,vec3(1./2.2)),0.); return;
   }
   float d=distance(E,w),f=exp(-d*d*.0042);
-  if(K>5.5) c*=mix(1.,f,.5);
+  bool fire=K>5.5&&K<6.5;
+  if(fire) c*=mix(1.,f,.5);
   else if(K<.5||K>3.5) c=mix(vec3(.0022,.0042,.0044),c,f);
   vec2 s=gl_FragCoord.xy/S-.5;
   c*=1.-.95*dot(s,s);
@@ -64,7 +70,7 @@ void main(){
   dk=max(dk,.985*V.z*smoothstep(.12,-.30,s.y));
   c*=1.-dk;
   c=pow(max(c,0.),vec3(1./2.2));
-  if(K>5.5){o=vec4(c,0.);return;}
+  if(fire){o=vec4(c,0.);return;}
   c+=(h21(gl_FragCoord.xy+fract(t)*61.)-.5)*.018;
   o=vec4(c*al,al);
 }`;
@@ -80,9 +86,9 @@ const GLOW: V3[] = [
 export type Scene = { dir: string; doors: number[] };
 type Tex = { t: WebGLTexture | null };
 /** Without these there is no house. */
-const ALWAYS = ["stair-foot", "stair-ground", "ceiling", "wall", "plain", "stair-side", "stair-top", "stair-front", "stair-gate"];
+const ALWAYS = ["stair-foot", "stair-ground", "ceiling", "wall", "plain", "floor", "end", "stair-side", "stair-top", "stair-front", "stair-gate"];
 
-/** Draws the stairs. go() says where to; everything else follows by itself. */
+/** Draws the house. to() and rise() say where you go; everything else follows by itself. */
 export class Staircase {
   private gl: WebGL2RenderingContext | null;
   private pr: WebGLProgram | null = null;
@@ -101,7 +107,8 @@ export class Staircase {
   private t = 0;
   private pace = 0;
   private lamp: { v: number; to: number; strike: number }[];
-  private who = 1;
+  private who = 1; // somebody before the gate
+  private other = 1; // and at the end of the corridor
   private seen: number | null | undefined;
   private shown = false;
   private linked = false;
@@ -115,7 +122,7 @@ export class Staircase {
   ) {
     this.n = o.doors.length;
     this.me = new Climber(this.n);
-    this.lamp = Array.from({ length: this.n }, () => ({ v: 0, to: 0, strike: 0 }));
+    this.lamp = Array.from({ length: this.n + 1 }, () => ({ v: 0, to: 0, strike: 0 }));
     const gl = (this.gl = (c as OffscreenCanvas).getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" }) as WebGL2RenderingContext | null);
     if (!gl) {
       say({ failed: true });
@@ -144,9 +151,16 @@ export class Staircase {
     this.wake();
   }
 
-  /** To the door with this number: the gate is 0, the foot of the stairs is -1. */
-  go(i: number) {
-    this.me.goal = i;
+  /** The page is this far, as in climb.ts. straight: past the doors on the way. */
+  to(q: number, straight: boolean) {
+    this.me.to(q, straight);
+    if (straight) this.wish = FOOT;
+    this.wake();
+  }
+
+  /** Up the stairs, to the gate. */
+  rise() {
+    this.me.rise();
     this.wish = FOOT;
     this.wake();
   }
@@ -240,8 +254,7 @@ export class Staircase {
     this.raf = 0;
     const gl = this.gl;
     if (!gl || !this.on || gl.isContextLost()) return;
-    const moving = this.me.speed !== 0 || this.me.at() === null;
-    if (ms - this.last < (moving ? 7 : 30)) return this.wake();
+    if (ms - this.last < (this.me.busy ? 7 : 30)) return this.wake();
     const dt = Math.min(0.05, (ms - this.last) / 1000 || 0.016);
     this.last = ms;
     this.t += dt;
@@ -250,9 +263,9 @@ export class Staircase {
     if (!ALWAYS.every((k) => this.tex.get(k)?.t)) return;
     this.me.step(dt);
     const cam = this.me.pose();
-    // steps are felt when you walk; when you rush up you no longer count them
+    // steps are felt when you walk; when you rush you no longer count them
     const v = Math.abs(this.me.speed);
-    this.pace += (clamp(v / 1.6) * (1 - 0.85 * smooth(2, 6, v)) - this.pace) * (1 - Math.exp(-dt / 0.18));
+    this.pace += (clamp(v / 1.6) * (1 - 0.85 * smooth(3, 8, v)) - this.pace) * (1 - Math.exp(-dt / 0.18));
     this.light(cam, dt);
     this.paint(gl, cam, this.c.width, this.c.height);
     if (!this.shown) {
@@ -269,10 +282,11 @@ export class Staircase {
   /** Lamps come on as you get near, and go out behind you. The one you are going to is the first. */
   private light(cam: Pose, dt: number) {
     const { goal, open } = this.me;
-    const inside = goal > PREMIUM ? open[goal] * cam.words : 0;
+    const door = Math.max(PREMIUM, this.me.door);
+    const inside = door > PREMIUM ? open[door] * cam.turn : 0;
     this.lamp.forEach((l, i) => {
-      const d = Math.abs(doorX(i) - cam.x);
-      let to = d < 4.5 ? (i ? 1 : 0.62) : d < 10.5 ? 0.42 : 0.13;
+      const d = doorZ(i) - cam.z;
+      let to = i ? (d < -3.6 ? 0 : d < 4.5 ? 1 : d < 10.5 ? 0.42 : 0.16) : cam.z < 1 ? 0.8 : 0;
       if (i && (i === goal || i === this.wish)) to = 1;
       if (!i) to *= 1 - 0.8 * cam.gate;
       if (inside) to *= 1 - 0.72 * inside;
@@ -292,7 +306,8 @@ export class Staircase {
     this.knocked = open[PREMIUM] > 0.55 || (this.knocked && open[PREMIUM] > 0);
     this.bang *= Math.exp(-dt / 0.13);
     // whoever stands up there is gone as soon as you look for them
-    this.who += ((cam.z > -2.6 || this.wish === PREMIUM || goal === PREMIUM ? 0 : 1) - this.who) * (1 - Math.exp(-dt / 0.12));
+    this.other += ((cam.z > doorZ(Math.min(3, this.n)) - 7 ? 0 : 1) - this.other) * (1 - Math.exp(-dt / 0.25));
+    this.who += ((cam.z > -3.6 || this.wish === PREMIUM || goal === PREMIUM ? 0 : 1) - this.who) * (1 - Math.exp(-dt / 0.12));
   }
   private beat = 0;
 
@@ -304,15 +319,15 @@ export class Staircase {
     let v = l.v * (0.94 + 0.06 * n(9));
     // an old tube starts in two tries; the last one never quite makes it
     if (l.strike > 0) v *= l.strike > 0.74 ? 0.8 : l.strike > 0.5 ? 0.12 : l.strike > 0.4 ? 0.9 : l.strike > 0.24 ? 0.2 : 1;
-    if (i && i === this.n - 1) v *= 0.55 + 0.45 * smooth(-0.5, 0.1, n(1.1));
+    if (i === this.n) v *= 0.55 + 0.45 * smooth(-0.5, 0.1, n(1.1));
     return v;
   }
 
   private paint(gl: WebGL2RenderingContext, cam: Pose, W: number, H: number) {
     const step = this.pace;
-    const way = (cam.x + Math.max(0, cam.z)) * (Math.PI / 0.6);
+    const way = cam.z * (Math.PI / (this.me.p < 0 ? 0.6 : 0.78)); // two stairs, or one step
     const shake = this.bang * Math.sin(this.t * 71) * 0.011;
-    const eye: V3 = [cam.x + shake, cam.y + Math.abs(Math.sin(way)) * 0.03 * step + Math.sin(this.t * 0.9) * 0.004 + shake * 0.6, cam.z];
+    const eye: V3 = [cam.x + shake + Math.sin(way) * 0.016 * step, cam.y + Math.abs(Math.sin(way)) * 0.03 * step + Math.sin(this.t * 0.9) * 0.004 + shake * 0.6, cam.z];
     const yaw = cam.yaw + Math.sin(this.t * 0.31) * 0.006;
     const pitch = Math.sin(this.t * 0.43) * 0.004 + cam.pitch;
     const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
@@ -341,88 +356,113 @@ export class Staircase {
     gl.uniform2f(this.u("S"), W, H);
     gl.uniform1f(this.u("t"), this.t % 1000);
     // eight lamps are enough for what can be seen from one place
-    const base = Math.max(0, Math.round(cam.x / SEG) - 3);
+    const base = Math.max(0, Math.round(cam.z / SEG) - 1);
     gl.uniform1f(this.u("B"), base);
     gl.uniform1fv(this.u("L"), Float32Array.from({ length: 8 }, (_, i) => this.level(base + i)));
-    gl.uniform3f(this.u("Z"), this.level(0) * 0.62, 0.14 + 0.05 * Math.sin(this.t * 1.7) * Math.sin(this.t * 13), this.heat);
-    // the door that is nearest gives its colour to the hall
-    const { open, goal } = this.me;
-    const k = goal > PREMIUM && open[goal] > 0 ? goal : clamp(Math.round(cam.x / SEG), 1, this.n - 1);
+    gl.uniform3f(this.u("Z"), this.level(0), 0.14 + 0.05 * Math.sin(this.t * 1.7) * Math.sin(this.t * 13), this.heat);
+    // the door that is nearest gives its colour to the corridor
+    const { open, door } = this.me;
+    const k = door > PREMIUM ? door : clamp(Math.round(cam.z / SEG + 0.5), 1, this.n - 1);
     const lit = open[k] ?? 0;
     const kind = this.o.doors[k] ?? 1;
     const fire = kind === 4 ? 0.88 + 0.12 * Math.sin(this.t * 7) * Math.sin(this.t * 2.9) : 1;
-    gl.uniform3f(this.u("D"), doorX(k), 0, (0.05 + 0.95 * lit) * fire);
+    gl.uniform3f(this.u("D"), sideOf(k) * HALF, doorZ(k), (0.05 + 0.95 * lit) * fire);
     gl.uniform3f(this.u("G"), ...GLOW[(kind - 1) % GLOW.length]);
 
     const upright = W / H < 0.95;
     const dark = Math.max(cam.words, cam.foot * 0.96);
-    gl.uniform3f(this.u("V"), -1, upright ? 0 : dark, upright ? dark : 0);
+    gl.uniform3f(this.u("V"), cam.turn > 0 && sideOf(door) < 0 ? 1 : -1, upright ? 0 : dark, Math.max(upright ? dark : 0, cam.end * 0.7));
     const q: Quad = (key, o, u, v, x = {}) => this.quad(gl, key, o, u, v, x);
-    this.hall(gl, q, cam);
-    if (cam.x < 7) this.stairs(gl, q);
+    if (cam.gate < 1) {
+      // first the corridor upside down, then its floor over it, then the corridor
+      this.corridor(gl, (key, o, u, v, x) => q(key, [o[0], -o[1], o[2]], [u[0], -u[1], u[2]], [v[0], -v[1], v[2]], x), cam, false);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      for (let s = 0; s < this.n; s++) q("floor", [-HALF, 0, s * SEG], [0, 0, SEG], [2 * HALF, 0, 0], { kind: 7 });
+      this.corridor(gl, q, cam, true);
+    }
+    if (cam.z < 1) this.hall(q);
+    if (cam.z < 1 || cam.x > HALL.mid) this.stairs(gl, q);
   }
 
-  /** The ground floor: one long wall, a door in every piece of it but the first. */
-  private hall(gl: WebGL2RenderingContext, q: Quad, cam: Pose) {
+  /** Where you come in: a wall with two openings. */
+  private hall(q: Quad) {
+    const { mid, wide, deep } = HALL;
+    q("stair-foot", [mid - wide / 2, 0, 0], [wide, 0, 0], [0, TALL, 0]);
+    for (const e of [-1, 1]) q("plain", [mid + e * (wide / 2 + SEG / 2) - SEG / 2, 0, 0], [SEG, 0, 0], [0, TALL, 0]);
+    for (const i of [-1, 0, 1])
+      for (const j of [1, 2]) {
+        q("ceiling", [mid + (i - 0.5) * SEG, TALL, -deep * j], [SEG, 0, 0], [0, 0, deep]);
+        q("stair-ground", [mid + (i - 0.5) * SEG, 0, -deep * j], [SEG, 0, 0], [0, 0, deep]);
+      }
+  }
+
+  /** The long corridor, a door in every piece of it but the last. Everything but its floor. */
+  private corridor(gl: WebGL2RenderingContext, q: Quad, cam: Pose, real: boolean) {
     const up: V3 = [0, TALL, 0];
     const aside = behind(2.6, this.c.width / this.c.height);
-    const from = Math.floor((cam.x - 9) / SEG);
-    for (let i = from; i <= from + 4; i++) {
-      const c = doorX(i);
-      const kind = i > PREMIUM ? this.o.doors[i] : undefined;
-      q("ceiling", [c - SEG / 2, TALL, -DEEP], [SEG, 0, 0], [0, 0, DEEP]);
-      q("stair-ground", [c - SEG / 2, 0, -DEEP], [SEG, 0, 0], [0, 0, DEEP]);
-      q(i === PREMIUM ? "stair-foot" : kind ? "wall" : "plain", [c - SEG / 2, 0, 0], [SEG, 0, 0], up);
-      if (!kind) continue;
+    for (let i = 1; i <= this.n; i++) {
+      const c = doorZ(i);
+      const z = c - SEG / 2;
+      if (z + SEG < cam.z - 6 || z > cam.z + 34) continue;
+      const kind = this.o.doors[i];
+      const side = kind ? sideOf(i) : 0;
+      q("ceiling", [-HALF, TALL, z], [0, 0, SEG], [2 * HALF, 0, 0]);
+      q(side === 1 ? "wall" : "plain", [HALF, 0, z + SEG], [0, 0, -SEG], up);
+      q(side === -1 ? "wall" : "plain", [-HALF, 0, z], [0, 0, SEG], up);
+      if (!side) continue;
       const open = this.me.open[i];
+      const x0 = side * HALF;
       const h = DOOR.w / 2;
       // the thickness of the wall
       const jamb: Look = { uv: [0.5 + 0.54 / SEG, 0, 0.5 + 0.655 / SEG, DOOR.h / TALL], tint: 0.55 };
-      for (const e of [-1, 1]) q("wall", [c + e * (h + 0.012), 0, 0], [0, 0, 0.2], [0, DOOR.h + 0.012, 0], jamb);
-      q("wall", [c - h - 0.012, DOOR.h + 0.012, 0], [0, 0, 0.2], [DOOR.w + 0.024, 0, 0], { ...jamb, tint: 0.3 });
-      q("wall", [c - h, 0.002, 0], [0, 0, 0.3], [DOOR.w, 0, 0], { ...jamb, tint: 0.4 });
-      if (open > 0.001) q(`room-${kind}`, [c + aside - 2.4, -2.4, 2.6], [4.8, 0, 0], [0, 5.7, 0], { kind: 1, alpha: 0.25 + 0.75 * open, room: kind });
+      for (const e of [-1, 1]) q("wall", [x0, 0, c + e * (h + 0.012)], [side * 0.2, 0, 0], [0, DOOR.h + 0.012, 0], jamb);
+      q("wall", [x0, DOOR.h + 0.012, c - h - 0.012], [side * 0.2, 0, 0], [0, 0, DOOR.w + 0.024], { ...jamb, tint: 0.3 });
+      q("wall", [x0, 0.002, c - h], [side * 0.3, 0, 0], [0, 0, DOOR.w], { ...jamb, tint: 0.4 });
+      if (open > 0.001) q(`room-${kind}`, [side * (HALF + 2.6), -2.4, c - aside + side * 2.4], [0, 0, -side * 4.8], [0, 5.7, 0], { kind: 1, alpha: 0.25 + 0.75 * open, room: kind });
       const phi = open * 1.82;
-      q(`door-${kind}`, [c - h, 0, 0.05], [Math.cos(phi) * DOOR.w, 0, Math.sin(phi) * DOOR.w], [0, DOOR.h, 0], { tint: lerp(1, 0.3, Math.sin(Math.min(phi, 1.57))) });
+      q(`door-${kind}`, [x0 + side * 0.05, 0, c + side * h], [side * Math.sin(phi) * DOOR.w, 0, -side * Math.cos(phi) * DOOR.w], [0, DOOR.h, 0], { tint: lerp(1, 0.3, Math.sin(Math.min(phi, 1.57))) });
       // its light comes out under it
-      if (open < 0.5 && this.me.goal === i) {
+      if (real && open < 0.5 && this.me.door === i) {
         gl.depthMask(false);
-        q("ceiling", [c - h, 0.004, -0.01], [DOOR.w, 0, 0], [0, 0, -0.5], { kind: 3, alpha: 0.5 * cam.words * (1 - open * 2) });
+        q("plain", [x0 - side * 0.01, 0.004, c + h], [0, 0, -DOOR.w], [-side * 0.5, 0, 0], { kind: 3, alpha: 0.5 * smooth(0.1, 0.8, cam.turn) * (1 - open * 2) });
         gl.depthMask(true);
       }
     }
+    q("end", [-HALF, 0, this.n * SEG], [2 * HALF, 0, 0], up);
+    if (real && this.other > 0.01) q("figure", [-0.62, 0, this.n * SEG - 5.4], [0.95, 0, 0], [0, 1.9, 0], { kind: 2, alpha: this.other });
   }
 
   /** Sixteen steps up, a rail on each wall, and the gate. */
   private stairs(gl: WebGL2RenderingContext, q: Quad) {
-    const { half: X, foot, steps, run, up } = WELL;
-    const wide: V3 = [2 * X, 0, 0];
+    const { x: M, foot, steps, run, up } = WELL;
+    const [X0, X1] = [M - HALF, M + HALF];
+    const wide: V3 = [2 * HALF, 0, 0];
     const high: V3 = [0, RISE + TALL, 0];
-    q("stair-side", [-X, 0, 0], [0, 0, GATE], high);
-    q("stair-side", [X, 0, GATE], [0, 0, -GATE], high, { uv: [1, 0, 0, 1] });
-    for (const [a, b, u0, u1] of [[0, foot, 0, 0.08], [foot, TOP, 0, 0.46], [TOP, GATE, 0.33, 0.67]])
-      q("ceiling", [-X, slope(a) + TALL, a], [0, slope(b) - slope(a), b - a], wide, { uv: [u0, 0, u1, 1] });
+    q("stair-side", [X0, 0, 0], [0, 0, GATE], high);
+    q("stair-side", [X1, 0, GATE], [0, 0, -GATE], high, { uv: [1, 0, 0, 1] });
+    for (const [a, b, u0, u1] of [[0, TOP - 1.2, 0, 0.46], [TOP - 1.2, GATE, 0.27, 0.73]])
+      q("ceiling", [X0, a ? RISE + TALL : TALL, a], [0, a ? 0 : RISE, b - a], wide, { uv: [u0, 0, u1, 1] });
     // the picture from above lies on its side: its lower edge is the right wall
-    const floor = (a: number, b: number, y: number, kind = 0) => q("stair-top", [-X, y, a], [0, 0, b - a], wide, { kind, uv: [a / GATE, 1, b / GATE, 0] });
+    const floor = (a: number, b: number, y: number, kind = 0) => q("stair-top", [X0, y, a], [0, 0, b - a], wide, { kind, uv: [a / GATE, 1, b / GATE, 0] });
     floor(0, foot, 0);
     floor(TOP, GATE, RISE);
     for (let i = 0; i < steps; i++) {
       const z = foot + i * run;
-      q("stair-front", [-X, i * up, z], wide, [0, up, 0], { kind: 5, uv: [0, i / steps, 1, (i + 1) / steps] });
+      q("stair-front", [X0, i * up, z], wide, [0, up, 0], { kind: 5, uv: [0, i / steps, 1, (i + 1) / steps] });
       floor(z, z + run, (i + 1) * up, 4);
     }
     const long: V3 = [0, RISE, TOP - foot];
     for (const e of [-1, 1]) {
-      const x = e * (X - 0.12);
+      const x = M + e * (HALF - 0.12);
       q("stair-rail", [x, 1.0, foot], long, [0, 0.058, 0]);
       q("stair-rail", [x, 1.058, foot], long, [e * 0.058, 0, 0], { tint: 1.5 });
     }
     const jolt = this.bang * Math.sin(this.t * 83) * 0.014;
-    q("stair-gate", [-X + jolt, RISE, GATE], wide, [0, TALL, 0], { tint: 1.15 });
+    q("stair-gate", [X0 + jolt, RISE, GATE], wide, [0, TALL, 0], { tint: 1.15 });
     gl.depthMask(false);
     const pass = ((this.t * 0.42) % 5) - 1.6; // to and fro is not needed: it always goes the same way
-    q("stair-fire", [-X + jolt, RISE, GATE - 0.01], wide, [0, TALL, 0], { kind: 6, alpha: 1.7 * this.heat, room: pass });
-    if (this.who > 0.01) q("figure", [0.12, RISE, TOP + 0.6], [0.95, 0, 0], [0, 1.9, 0], { kind: 2, alpha: this.who });
+    q("stair-fire", [X0 + jolt, RISE, GATE - 0.01], wide, [0, TALL, 0], { kind: 6, alpha: 1.7 * this.heat, room: pass });
+    if (this.who > 0.01) q("figure", [M + 0.12, RISE, TOP + 0.6], [0.95, 0, 0], [0, 1.9, 0], { kind: 2, alpha: this.who });
     gl.depthMask(true);
   }
 

@@ -170,26 +170,28 @@ def rail_view():
 
 # ------------------------------------------------------------------ ground floor
 def foot():
-    """The piece of the long wall where the stairs begin."""
+    """The wall of the entrance hall, 9 m of it: on the left the corridor goes on, on the right the stairs go up."""
     m = plaster()
-    ow, oh = 2.6, 2.74
-    slab("wall", L, HT, (ow, oh), m.m)
     wood = C.textured("frame", "rough_wood", 0.8, (0.42, 0.36, 0.30), 0.5, 0.006, (0.15, 0.7))
-    for sx in (-1, 1):
-        C.box("jamb", (0.15, 0.36, oh + 0.1), (sx * (ow / 2 + 0.075), 0.13, (oh + 0.1) / 2), wood.m, None, 0.012)
-    C.box("head", (ow + 0.30, 0.36, 0.11), (0, 0.13, oh + 0.055), wood.m, None, 0.012)
     iron = C.textured("iron", "rust_coarse_01", 1.1, (0.34, 0.33, 0.31), 0.5, 0.006, (0.1, 0.8), metal=0.2)
     skirt = C.textured("skirt", "dark_wood", 0.9, (0.5, 0.42, 0.36), 0.4, 0.005, (0.2, 0.6))
+    side = 4.5 - 2.8
     for sx in (-1, 1):
-        x0 = ow / 2 + 0.15
-        C.box("skirting", (L / 2 - x0, 0.035, 0.13), (sx * (x0 + L / 2) / 2, -0.016, 0.065), skirt.m, None, 0.008)
+        C.box("wall", (side, 0.3, HT), (sx * (2.8 + side / 2), 0.15, HT / 2), m.m, None, 0.0)
+        C.box("jamb", (0.15, 0.36, HT), (sx * 2.875, 0.13, HT / 2), wood.m, None, 0.012)
+        C.box("skirting", (side - 0.15, 0.035, 0.13), (sx * (2.95 + (side - 0.15) / 2), -0.016, 0.065), skirt.m, None, 0.008)
         # the pipes go up through the ceiling before they reach the opening
         for z, rr, d in ((2.62, 0.034, 0.17), (2.52, 0.024, 0.08)):
-            e = ow / 2 + 0.17 + d
-            C.tube("pipe", [(sx * (L / 2 + 0.1), -0.085, z), (sx * (e + 0.05), -0.085, z), (sx * e, -0.085, z + 0.05), (sx * e, -0.085, 3.0)], rr, iron.m, None, 8, kind="POLY")
-    lamps()
-    ortho((0, -6, HT / 2), (math.pi / 2, 0, 0), L)
-    C.render(out, L * PX, HT * PX)
+            e = 2.97 + d
+            C.tube("pipe", [(sx * 4.6, -0.085, z), (sx * (e + 0.05), -0.085, z), (sx * e, -0.085, z + 0.05), (sx * e, -0.085, 3.0)], rr, iron.m, None, 8, kind="POLY")
+    C.box("post", (0.4, 0.3, HT), (0, 0.15, HT / 2), m.m, None, 0.0)
+    for sx in (-1, 1):
+        C.box("jamb", (0.09, 0.36, HT), (sx * 0.155, 0.13, HT / 2), wood.m, None, 0.012)
+    for x in (-3.0, 0, 3.0):
+        sky("bulb", (x, -1.6, 2.8), (x, 0.0, 1.0), (0.6, 0.4), 85, (0.97, 0.98, 0.88))
+    sky("fill", (0, -6, 1.5), (0, 0, 1.4), (9, 3), 260, (0.72, 0.84, 0.86))
+    ortho((0, -6, HT / 2), (math.pi / 2, 0, 0), 9)
+    C.render(out, 9 * PX, HT * PX)
 
 
 def ground():
